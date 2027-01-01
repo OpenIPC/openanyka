@@ -84,8 +84,10 @@ The chip does not encode H.265, with these modules or the vendor's.
 AV130 builds and are not a way to run an EV330. `ak_i2c`, `ak_isp`, `ak_mci`,
 `ak_npu`, `ak_hcd`, `ak_udc`, `ak_crypto` and `ak_venc_adapter` ask for a reset
 line, and the EV330 kernel has no reset controller: `ak_i2c`, `ak_mci`,
-`ak_hcd` and `ak_crypto` were tried there and fail to probe with -22. `ak_rtc`
-registered its clock. Use the `ak39` and `ev300` drivers on that chip.
+`ak_hcd` and `ak_crypto` were tried there. `ak_i2c`, `ak_mci` and `ak_crypto`
+fail to probe with -22; `ak_hcd` reports success, as the vendor's module does,
+but drives nothing. `ak_rtc` registered its clock. Use the `ak39` and `ev300`
+drivers on that chip.
 
 ## Limits on the AV130
 
