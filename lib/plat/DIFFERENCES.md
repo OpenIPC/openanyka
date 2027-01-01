@@ -20,6 +20,14 @@ come from building with musl instead of uClibc, and from the compiler.
 - `vpss`: a few static variables of `isp_basic` lie in another order. It shows
   only when a negative device number reaches an `isp_*` function.
 
+## libakaudiofilter
+
+- Seven FFT and divide routines that are hand-written ARM assembly in the
+  original are C here.
+- `_SD_Echo_SetNearPathParam` hands on a howling suppression load flag that the
+  original leaves unassigned when the module is already loaded or `clearAll=1`.
+  Here it is 1.
+
 ## The kernel side
 
 - The `ak_isp` module in this repository ignores the AE suspend command and has
@@ -43,5 +51,8 @@ These behave as in the originals. Among them:
   A failed `VqeAiOpen` or `VqeAoOpen` can return 0.
 - `ai`: a `dev_d_gain` outside 0 to 4 in the configuration is not rejected. The
   two `ak_ai_set_vad_*` functions keep the lock after an error.
+- `libakaudiofilter`: `_SD_Echo_FillDacLoopback` fills a negative length, and
+  faults, when timestamps step backwards. Some log calls omit arguments that
+  their format names.
 - `ao`: channel numbers 2 to 6 pass the checks of several functions, which then
   use memory behind the device record.

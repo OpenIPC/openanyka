@@ -4,11 +4,23 @@
 ## Code
 
 The `.c` files were reconstructed by studying the machine code of the static
-libraries in Anyka's AnyCloud39AV130 SDK (`libplat_*` and `libak_nne`), which
-come without source. No source
-file of the SDK is in this directory. Comments of the form "SDK ak_ai.o .data"
+libraries in Anyka's AnyCloud39AV130 SDK (`libplat_*`, `libak_nne` and
+`libakaudiofilter`), which come without source. No source file of the SDK is in
+this directory. Comments of the form "SDK ak_ai.o .data"
 mark variables and tables whose initial values were read out of those
 libraries.
+
+## SpeexDSP
+
+Anyka built parts of `libakaudiofilter` from SpeexDSP: `preprocess`, `mdf`,
+`filterbank`, `math_approx`, `kiss_fft`, `kiss_fftr`, `fftwrap` and `smallft`.
+Those files were reconstructed from Anyka's machine code like the others, using
+SpeexDSP as a guide, and differ from upstream where Anyka's build does. Each
+carries the notice of the upstream file it follows. The headers in
+`audiofilter/speexdsp/` are upstream's, unchanged, from
+[xiph/speexdsp](https://github.com/xiph/speexdsp) commit
+`47354aa4ad3d67602f04d2e5d41d0b789dd49a97`, with its `COPYING` (BSD);
+`speex/speexdsp_config_types.h` was written here in place of the generated file.
 
 ## Interface of the SDK
 

@@ -28,7 +28,7 @@ other, not with those of the other chips.
 | `kernel/venc`, `kernel/npu` | video encoder; neural network unit (AV130) |
 | `kernel/audio` | microphone and speaker |
 | `kernel/i2c`, `mmc`, `usb`, `net`, `rtc`, `ion`, `gpio`, `misc` | the other Anyka drivers |
-| `lib/plat` | `libplat_*` and `libak_nne` of the AV130 SDK ([README](lib/plat/README.md)) |
+| `lib/plat` | `libplat_*`, `libak_nne` and `libakaudiofilter` of the AV130 SDK ([README](lib/plat/README.md)) |
 
 How to build the modules, and what has been run on a camera:
 [kernel/README.md](kernel/README.md).
@@ -52,3 +52,5 @@ Where a file names a licence of its own, that one counts.
   headers name no licence of their own.
 - The other AV130 modules, `ak_gmac.c` and the libraries: reconstructed from the
   machine code of Anyka's binaries.
+- Parts of `libakaudiofilter` follow SpeexDSP and carry its BSD notices
+  ([ORIGIN](lib/plat/ORIGIN.md)).

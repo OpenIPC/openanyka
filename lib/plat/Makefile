@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 #
-# make SOC=ak3918av130 CROSS_COMPILE=arm-openipc-linux-musleabi- [O=dir] [VENDOR_LIBS=dir]
+# make SOC=ak3918av130 CROSS_COMPILE=arm-openipc-linux-musleabi- [O=dir]
 #
-# Builds the libplat libraries in O, by default out/<soc>, each as .so and .a.
+# Builds the libraries in O, by default out/<soc>, each as .so and .a.
 # make SOC=ak3918av130 install DESTDIR=...
 
 SOC ?= ak3918av130
@@ -26,20 +26,16 @@ override CFLAGS += -std=gnu99 -mcpu=arm926ej-s -marm -mfloat-abi=soft -O2 -fPIC 
 	-Werror=int-conversion
 LDLIBS += -lm -pthread -lrt -ldl
 
-LIBS := amp_msg common dbg isp_sdk log mem nne npu osal thread timer uuid vi vpss
-# These call Anyka's closed libakaudiofilter, ai and ao by way of vqe. Point
-# VENDOR_LIBS at the SDK's platform/lib to build them.
-VENDOR := ai ao audio_detect audio_effect vqe
-ifneq ($(VENDOR_LIBS),)
-LIBS += $(VENDOR)
-endif
+LIBS := ai amp_msg ao audio_detect audio_effect audiofilter common dbg isp_sdk log mem nne npu \
+	osal thread timer uuid vi vpss vqe
 
-# the other libplat libraries each one calls
-DEPS_ai := audio_detect common dbg log mem osal thread vqe
+# the other libraries in this directory each one calls
+DEPS_ai := audio_detect audiofilter common dbg log mem osal thread vqe
 DEPS_amp_msg := log osal
-DEPS_ao := common dbg log mem osal thread vqe
-DEPS_audio_detect := common dbg log mem thread
-DEPS_audio_effect := audio_detect common dbg log mem thread
+DEPS_ao := audiofilter common dbg log mem osal thread vqe
+DEPS_audio_detect := audiofilter common dbg log mem thread
+DEPS_audio_effect := audio_detect audiofilter common dbg log mem thread
+DEPS_audiofilter :=
 DEPS_common := dbg log mem osal thread
 DEPS_dbg := common log
 DEPS_isp_sdk :=
@@ -53,25 +49,24 @@ DEPS_timer := osal
 DEPS_uuid := common log mem osal
 DEPS_vi := common dbg log mem thread vpss
 DEPS_vpss := common dbg isp_sdk log mem thread vi
-DEPS_vqe := common dbg log mem osal thread
+DEPS_vqe := audiofilter common dbg log mem osal thread
 
-EXT_audio_detect := -lakaudiofilter
-EXT_audio_effect := -lakaudiofilter
-EXT_vqe := -lakaudiofilter
-EXT_ai := -lakaudiofilter
-EXT_ao := -lakaudiofilter
-
-# every library is libplat_<directory>, except the SDK's libak_nne
-$(foreach lib,$(LIBS) $(VENDOR),$(eval NAME_$(lib) := libplat_$(lib)))
+# every library is libplat_<directory>, except the SDK's libak_nne and
+# libakaudiofilter
+$(foreach lib,$(LIBS),$(eval NAME_$(lib) := libplat_$(lib)))
 NAME_nne := libak_nne
+NAME_audiofilter := libakaudiofilter
 
-HEADERS := $(wildcard include/*.h)
-comma := ,
-VENDOR_FLAGS := $(if $(VENDOR_LIBS),-L$(VENDOR_LIBS) -Wl$(comma)-rpath-link$(comma)$(VENDOR_LIBS))
+# the members that follow SpeexDSP, in fixed point and with its headers
+SPEEX := fftwrap filterbank kiss_fft kiss_fftr math_approx math_approx.2 mdf preprocess smallft
+
+HEADERS := $(wildcard include/*.h audiofilter/speexdsp/*.h audiofilter/speexdsp/speex/*.h)
 
 .PHONY: all clean install
 .DELETE_ON_ERROR:
 all: $(foreach lib,$(LIBS),$(O)/$(NAME_$(lib)).so $(O)/$(NAME_$(lib)).a)
+
+$(patsubst %,$(O)/obj/audiofilter/%.o,$(SPEEX)): CPPFLAGS += -DFIXED_POINT -Iaudiofilter/speexdsp
 
 $(O)/obj/%.o: %.c $(HEADERS) Makefile
 	@mkdir -p $(@D)
@@ -94,7 +89,6 @@ $(O)/stub/$(NAME_$(1)).so: $$(OBJS_$(1))
 $(O)/$(NAME_$(1)).so: $$(OBJS_$(1)) $$(foreach dep,$$(DEPS_$(1)),$(O)/stub/$$(NAME_$$(dep)).so)
 	$(CC) -shared -Wl,-soname,$(NAME_$(1)).so $(LDFLAGS) -o $$@ $$(OBJS_$(1)) \
 		-L$(O)/stub $$(foreach dep,$$(DEPS_$(1)),-l$$(NAME_$$(dep):lib%=%)) \
-		$(VENDOR_FLAGS) $$(EXT_$(1)) \
 		-Wl,-z,defs $(LDLIBS)
 endef
 $(foreach lib,$(LIBS),$(eval $(call library,$(lib))))

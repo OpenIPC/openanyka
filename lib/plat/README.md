@@ -1,23 +1,24 @@
 # libplat for the AK3918AV130
 
-Source for the `libplat_*` libraries and `libak_nne` of Anyka's AK3918AV130 SDK:
-video input, image settings, audio, neural network, memory, threads and logging. Programs use the same names
-and interfaces as with the originals. They talk to the AV130 modules in
+Source for the `libplat_*` libraries, `libak_nne` and `libakaudiofilter` of
+Anyka's AK3918AV130 SDK: video input, image settings, audio, audio processing,
+neural network, memory, threads and logging. Programs use the same names and
+interfaces as with the originals. They talk to the AV130 modules in
 `kernel/*/av130`, not to the drivers of the other chips.
 
 ```sh
 make SOC=ak3918av130 CROSS_COMPILE=arm-openipc-linux-musleabi-
-make SOC=ak3918av130 CROSS_COMPILE=... VENDOR_LIBS=<sdk>/platform/lib   # all 19
 ```
 
-`.so` and `.a` files go to `out/ak3918av130/`.
+All 20 libraries go to `out/ak3918av130/` as `.so` and `.a` files: `ai`,
+`amp_msg`, `ao`, `audio_detect`, `audio_effect`, `common`, `dbg`, `isp_sdk`,
+`log`, `mem`, `npu`, `osal`, `thread`, `timer`, `uuid`, `vi`, `vpss` and `vqe`
+as `libplat_<name>`, then `libak_nne` (`nne/`) and `libakaudiofilter`
+(`audiofilter/`).
 
-| Built by default | Needs `VENDOR_LIBS` |
-|---|---|
-| `amp_msg`, `common`, `dbg`, `isp_sdk`, `log`, `mem`, `nne` (`libak_nne.so`), `npu`, `osal`, `thread`, `timer`, `uuid`, `vi`, `vpss` | `audio_detect`, `audio_effect`, `vqe`, and `ai` and `ao` which call it: they need Anyka's `libakaudiofilter` |
-
-`libakaudiofilter` is a uClibc build. Linking against it succeeds with musl,
-but the result has not been run.
+`libakaudiofilter` is the echo canceller, noise reduction, EQ, level control and
+howling suppression under the audio libraries. As the original, it opens nothing
+unless `/dev/mem` reports an AV130 chip ID.
 
 ## Use
 
@@ -27,7 +28,15 @@ these libraries: `time_t`, `timeval` and `timespec` differ in size.
 
 ## Status
 
-Every function was compared with the SDK's library in an ARM emulator, with the
-system calls stubbed. No camera run of these libraries is recorded yet. Where
-they behave differently from the originals is in [DIFFERENCES.md](DIFFERENCES.md),
-where the code comes from in [ORIGIN.md](ORIGIN.md).
+Every function of the `libplat_*` libraries and `libak_nne` was compared with the
+SDK's in an ARM emulator, with the system calls stubbed.
+
+`libakaudiofilter` was compared as a whole: stock and rebuilt ran the same
+audio through its interface in the emulator and produced identical output in
+43 scenarios, which execute 86% of the original's instructions. The rest is
+untested, and the comparison found enough errors in the echo canceller and the
+noise reduction that it should not be assumed correct.
+
+No camera run of these libraries is recorded yet. Where they behave differently
+from the originals is in [DIFFERENCES.md](DIFFERENCES.md), where the code comes
+from in [ORIGIN.md](ORIGIN.md).
