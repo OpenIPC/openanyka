@@ -179,6 +179,9 @@ s32 ak_sensor_i2c_set_client(struct i2c_client *client)
 		ak_sensor_i2c_reported = 0;
 		spin_unlock_irqrestore(&ak_sensor_i2c_stats_lock, flags);
 
+		if (g_client)
+			device_remove_file(&g_client->dev, &dev_attr_i2c_stats);
+
 		if (client &&
 		    device_create_file(&client->dev, &dev_attr_i2c_stats))
 			dev_warn(&client->dev, "no i2c_stats attribute\n");

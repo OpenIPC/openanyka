@@ -24,12 +24,14 @@
 #include <mach-anyka/ispdrv_interface.h>
 #include <plat-anyka/ak_sensor.h>
 #include <plat-anyka/ak_sensor_i2c.h>
+#include "ak_sensor_common.h"
 
 #include "ak-cam-compat.h"
 
 #define AK_CAM_SENSOR_NAME	"aksensor"
 
 static AK_ISP_SENSOR_CB *cur_sensor_info;
+static struct module *sensor_owner;
 
 struct ak_cam_sensor {
 	struct v4l2_subdev		subdev;
@@ -93,7 +95,7 @@ static AK_ISP_SENSOR_CB *ak_cam_sensor_probe_registry(struct i2c_client *client,
 
 	do {
 		si = (AK_ISP_SENSOR_CB *)ispdrv_get_sensor(&index);
-		if (si) {
+		if (si && ak_sensor_module_get(si, &sensor_owner)) {
 			si->sensor_set_power_on_func(info->pin_pwdn,
 						     info->pin_reset);
 
@@ -108,6 +110,7 @@ static AK_ISP_SENSOR_CB *ak_cam_sensor_probe_registry(struct i2c_client *client,
 
 			si->sensor_set_power_off_func(info->pin_pwdn,
 						      info->pin_reset);
+			module_put(sensor_owner);
 		}
 		index++;
 	} while (si);
@@ -409,8 +412,13 @@ static int ak_cam_sensor_remove(struct i2c_client *client)
 	v4l2_ctrl_handler_free(&priv->hdl);
 	kfree(priv);
 
-	ispdrv_remove_all_sensors();
-	cur_sensor_info = NULL;
+	/* The sensors stay registered: their modules take them out. */
+	if (cur_sensor_info) {
+		ak_sensor_set_sensor_cb(NULL);
+		cur_sensor_info = NULL;
+		module_put(sensor_owner);
+	}
+	ak_sensor_i2c_set_client(NULL);
 
 	return 0;
 }

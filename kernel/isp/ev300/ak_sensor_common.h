@@ -35,6 +35,24 @@ int ak_sensor_set_pin_level(const int pin, const int level);
 
 int ak_sensor_mdelay(const int msec);
 
+void ispdrv_unregister_sensor(void *sensor_info);
+
+/*
+ * Hold the module a sensor's callbacks are in, for as long as they are used.
+ * *owner is NULL for a sensor that is built in.
+ */
+static inline bool ak_sensor_module_get(const void *sensor_info,
+					struct module **owner)
+{
+	bool held;
+
+	preempt_disable();
+	*owner = __module_address((unsigned long)sensor_info);
+	held = !*owner || try_module_get(*owner);
+	preempt_enable();
+	return held;
+}
+
 #define AK_SENSOR_MODULE(callback, name) \
 static int name##_module_init(void) \
 { \
@@ -42,6 +60,7 @@ static int name##_module_init(void) \
 } \
 static void name##_module_exit(void) \
 { \
+	ispdrv_unregister_sensor(&callback); \
 } \
 module_init(name##_module_init); \
 module_exit(name##_module_exit); \
@@ -61,6 +80,7 @@ static int name##_module_init(void) \
 } \
 static void name##_module_exit(void) \
 { \
+	ispdrv_unregister_sensor(&callback); \
 } \
 module_init(name##_module_init); \
 module_exit(name##_module_exit); \

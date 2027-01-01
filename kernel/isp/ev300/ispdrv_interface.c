@@ -165,6 +165,23 @@ const char *ispdrv_get_sensor_name(void *sensor_info)
 }
 EXPORT_SYMBOL(ispdrv_get_sensor_name);
 
+void ak_isp_unregister_sensor(void *sensor_info);
+
+/* For a sensor module that is being unloaded. */
+void ispdrv_unregister_sensor(void *sensor_info)
+{
+	unsigned int i;
+
+	ak_isp_unregister_sensor(sensor_info);
+	for (i = 0; i < ARRAY_SIZE(sensor_names); i++) {
+		if (sensor_names[i].sensor_info == sensor_info) {
+			sensor_names[i].sensor_info = NULL;
+			sensor_names[i].name = NULL;
+		}
+	}
+}
+EXPORT_SYMBOL(ispdrv_unregister_sensor);
+
 void *ispdrv_get_sensor(int *index)
 {
 	return ak_isp_get_sensor(index);

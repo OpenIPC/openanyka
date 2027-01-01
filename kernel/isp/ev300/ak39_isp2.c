@@ -4868,6 +4868,15 @@ int ak_isp_register_sensor(void *sensor_info)
 	return -1;
 }
 
+void ak_isp_unregister_sensor(void *sensor_info)
+{
+	int i;
+
+	for (i = 0; i < MAX_SENSORS; i++)
+		if (sensors_info[i] == sensor_info)
+			sensors_info[i] = NULL;
+}
+
 void *ak_isp_get_sensor(int *index)
 {
 	int i;

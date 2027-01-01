@@ -25,6 +25,7 @@
 #include <plat-anyka/ak_sensor.h>
 #include <plat-anyka/ak_sensor_i2c.h>
 #include <mach-anyka/ispdrv_interface.h>
+#include "ak_sensor_common.h"
 
 //#define SENSOR_DEBUG
 #ifdef SENSOR_DEBUG
@@ -38,6 +39,7 @@
 
 void ak_sensor_set_sensor_cb(AK_ISP_SENSOR_CB *cb);
 static AK_ISP_SENSOR_CB *cur_sensor_info = NULL; 
+static struct module *sensor_owner;
 static struct aksensor_color_format cur_sensor_cfmts;
 
 struct aksensor_priv {
@@ -117,7 +119,7 @@ static AK_ISP_SENSOR_CB *probe_sensors(struct i2c_client *client)
 
 	do {
 		si = (AK_ISP_SENSOR_CB *)ispdrv_get_sensor(&index);
-		if (si) {
+		if (si && ak_sensor_module_get(si, &sensor_owner)) {
 			si->sensor_set_power_on_func(priv->info->pin_pwdn, priv->info->pin_reset);
 
 			read_id = si->sensor_read_id_func();
@@ -129,6 +131,7 @@ static AK_ISP_SENSOR_CB *probe_sensors(struct i2c_client *client)
 				return si;
 			} else {
 				si->sensor_set_power_off_func(priv->info->pin_pwdn, priv->info->pin_reset);
+				module_put(sensor_owner);
 			}
 		}
 		index++;
@@ -601,7 +604,13 @@ static int aksensor_remove(struct i2c_client *client)
 	//v4l2_ctrl_handler_free(&priv->hdl);
 	kfree(priv);
 
-	ispdrv_remove_all_sensors();
+	/* The sensors stay registered: their modules take them out. */
+	if (cur_sensor_info) {
+		ak_sensor_set_sensor_cb(NULL);
+		cur_sensor_info = NULL;
+		module_put(sensor_owner);
+	}
+	ak_sensor_i2c_set_client(NULL);
 
 	return 0;
 }
