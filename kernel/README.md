@@ -86,7 +86,9 @@ AV130 builds and are not a way to run an EV330. `ak_i2c`, `ak_isp`, `ak_mci`,
 line, and the EV330 kernel has no reset controller: `ak_i2c`, `ak_mci`,
 `ak_hcd` and `ak_crypto` were tried there. `ak_i2c`, `ak_mci` and `ak_crypto`
 fail to probe with -22; `ak_hcd` reports success, as the vendor's module does,
-but drives nothing. `ak_rtc` registered its clock. Use the `ak39` and `ev300`
+but drives nothing. `ak_rtc` registers a clock that can be neither read nor set:
+the EV330's RTC numbers its registers and encodes its commands differently, and
+some of the driver's reads look like writes to it. Use the `ak39` and `ev300`
 drivers on that chip.
 
 ## Limits on the AV130
