@@ -80,6 +80,13 @@ this code runs in OpenIPC firmware.
 
 The chip does not encode H.265, with these modules or the vendor's.
 
+**AV130 drivers on an EV330.** Many name `ak39ev330` compatibles, but these are
+AV130 builds and are not a way to run an EV330. `ak_i2c`, `ak_isp`, `ak_mci`,
+`ak_npu`, `ak_hcd`, `ak_udc`, `ak_crypto` and `ak_venc_adapter` ask for a reset
+line, and the EV330 kernel has no reset controller: `ak_i2c`, `ak_mci`,
+`ak_hcd` and `ak_crypto` were tried there and fail to probe with -22. `ak_rtc`
+registered its clock. Use the `ak39` and `ev300` drivers on that chip.
+
 ## Limits on the AV130
 
 - `ak_npu` syncs caches with an ioctl of the vendor's `dma-buf`. OpenIPC's
