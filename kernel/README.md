@@ -77,3 +77,4 @@ The chip does not encode H.265, with these modules or the vendor's.
 - `ak_efuse` can blow fuses, which cannot be undone, and its burn functions were
   only partly exercised in an emulator. Do not load it on a camera you want to
   keep unless you have read the code.
+  `ak_tsensor` depends on it, so loading the temperature sensor loads it too.
