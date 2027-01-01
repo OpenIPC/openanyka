@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/openipc-logo-white.svg">
+  <img alt="OpenIPC logo" src="docs/openipc-logo-black.svg">
+</picture>
+
 # OpenAnyka
 
 Source code for the kernel modules and media libraries of Anyka camera SoCs.

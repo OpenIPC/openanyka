@@ -60,7 +60,8 @@ OpenIPC firmware; as modules it has not been loaded on a camera yet.
   `ak_pcm`, `ak_ion`, `ak_venc_adapter`, `ak_venc_bridge`, `ak_i2c`, `ak_mci`,
   `ak_gpio_keys`, `ak_pwm_char`, `ak_tsensor`, `ak_motor`, `ak_hcd`. No SD card,
   speaker, RTC alarm, button or motor was exercised.
-- The modules above build to the same function code from this tree.
+- Apart from the line numbers they print, the sources here build to the same
+  function code as the modules that ran.
 - The author reports the other reconstructed modules working on a real AV130
   too; no record of those runs is kept here.
 - Not run: `ak_eth`, and the sensor drivers built from this tree.
