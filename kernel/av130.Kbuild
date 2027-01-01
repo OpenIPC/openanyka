@@ -3,7 +3,7 @@
 STOCK_CFLAGS := -fno-inline -fno-ipa-icf -fno-toplevel-reorder -fno-ipa-pure-const \
 	-fno-ipa-sra -fno-ipa-cp -fno-ipa-modref -fno-ipa-vrp -fno-ipa-bit-cp
 
-AV130_DIRS := isp venc audio npu i2c mmc usb rtc ion
+AV130_DIRS := isp venc audio npu i2c mmc usb rtc ion net
 AV130_MISC := adc_key crypto ddr efuse gpio_keys leds motor pwm_char ramdisk saradc \
 	tsensor uio
 
