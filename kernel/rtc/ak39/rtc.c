@@ -50,10 +50,21 @@ static int ak_rtc_wakeup_enable(int en)
 static int ak_rtc_gettime(struct device *dev, struct rtc_time *tm)
 {
 	unsigned long rtcset, rtc_time1, rtc_time2, rtc_time3;
+	int polls;
 
 	rtcset = ak_rtc_read(AK_RTC_SETTING);
 	rtcset |= RTC_SETTING_REAL_TIME_RE;
 	ak_rtc_write(AK_RTC_SETTING, rtcset);
+
+	/*
+	 * The time registers keep the last snapshot until this bit clears.
+	 * Each access takes about 0.4 ms.
+	 */
+	for (polls = 0; polls < 100; polls++)
+		if (!(ak_rtc_read(AK_RTC_SETTING) & RTC_SETTING_REAL_TIME_RE))
+			break;
+	if (polls == 100)
+		dev_warn_ratelimited(dev, "no new time snapshot\n");
 
 	rtc_time1 = ak_rtc_read(AK_RTC_REAL_TIME1);
 	rtc_time2 = ak_rtc_read(AK_RTC_REAL_TIME2);
