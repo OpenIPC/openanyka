@@ -58,8 +58,8 @@ which are not in this tree yet:
   runs were not tried.
 - `ak_ion`, `i2c-ak39`, `i2c-ak39-v2`, `ak_rtc`, `akmci` (an SD card written),
   `otg-hs` (a USB device enumerated), `user_gpio` and `ak_info_dump` loaded.
-- `ak_rtc` does not keep time well there: reads returned the same old value for
-  over a minute, and the clock ran about 28% fast.
+- `ak_rtc` reads the time correctly, but the clock ran about 25% fast: nothing
+  calibrates the RC oscillator it runs from.
 - Not run: audio, video encoder, Ethernet, and unloading.
 
 **Other ISP v1 and v2 chips: build tested only.** As built-in drivers most of
