@@ -76,6 +76,5 @@ The chip does not encode H.265, with these modules or the vendor's.
 - `ak_quick_start` uses fast-boot functions of the vendor's kernel and is built
   only for a kernel that exports them.
 - `ak_efuse` can blow fuses, which cannot be undone, and its burn functions were
-  only partly exercised in an emulator. Do not load it on a camera you want to
-  keep unless you have read the code.
-  `ak_tsensor` depends on it, so loading the temperature sensor loads it too.
+  only partly exercised in an emulator. Loading it burns nothing; its burn
+  ioctls on `/dev/efuse` can. `ak_tsensor`, the temperature sensor, depends on it.
