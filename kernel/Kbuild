@@ -3,8 +3,15 @@
 # make -C <linux> M=$PWD SOC=<chip> ARCH=arm \
 #     CROSS_COMPILE=arm-openipc-linux-musleabi- modules
 
+SOCS_AK3918 := ak3910 ak3918
+SOCS_EV300 := ak3916ev300 ak3918ev200 ak3918ev300 ak3918ev330 ak3918ev331
+
 ifeq ($(SOC),ak3918av130)
 include $(src)/av130.Kbuild
+else ifneq ($(filter $(SOC),$(SOCS_AK3918)),)
+include $(src)/ak3918.Kbuild
+else ifneq ($(filter $(SOC),$(SOCS_EV300)),)
+include $(src)/ev300.Kbuild
 else
-$(error SOC=$(SOC) is not one of: ak3918av130)
+$(error SOC=$(SOC) is not one of: $(SOCS_AK3918) $(SOCS_EV300) ak3918av130)
 endif

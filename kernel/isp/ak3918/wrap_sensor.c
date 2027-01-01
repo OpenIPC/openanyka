@@ -137,3 +137,15 @@ T_VOID sccb_init(T_U32 pin_scl, T_U32 pin_sda)
 
 
   
+
+/* for the sensor modules */
+#include <linux/export.h>
+EXPORT_SYMBOL(akprintf);
+EXPORT_SYMBOL(mini_delay);
+EXPORT_SYMBOL(sccb_init);
+EXPORT_SYMBOL(sccb_read_data);
+EXPORT_SYMBOL(sccb_read_short);
+EXPORT_SYMBOL(sccb_read_word);
+EXPORT_SYMBOL(sccb_write_data);
+EXPORT_SYMBOL(sccb_write_short);
+EXPORT_SYMBOL(sccb_write_word);

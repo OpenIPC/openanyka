@@ -1,0 +1,2 @@
+obj-m += ak_battery.o
+ak_battery-objs := misc/battery/ak39/battery.o

@@ -1,0 +1,2 @@
+obj-m += akmci.o
+akmci-objs := mmc/ak39/akmci-core.o mmc/ak39/akmci-of.o

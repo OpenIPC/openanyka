@@ -1,0 +1,3 @@
+obj-m += ak_venc.o
+ak_venc-objs := $(addprefix venc/ev300/,ak-venc.o ak-venc-hw.o ak-venc-h264.o \
+	ak-venc-jpeg.o ak-venc-rc.o)

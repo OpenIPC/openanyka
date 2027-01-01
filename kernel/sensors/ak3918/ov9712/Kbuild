@@ -1,0 +1,3 @@
+obj-m += sensor_ov9712_$(SOC).o
+sensor_ov9712_$(SOC)-objs := sensors/ak3918/ov9712/camera_ov9712.o
+CFLAGS_camera_ov9712.o := -DCONFIG_LINUX_AKSENSOR=1 -DCONFIG_SENSOR_OV9712=1

@@ -1,0 +1,2 @@
+obj-m += leds-ak39.o
+leds-ak39-objs := misc/leds/ak39/leds-ak39.o

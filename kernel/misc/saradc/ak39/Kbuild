@@ -1,0 +1,2 @@
+obj-m += ak39-saradc.o
+ak39-saradc-objs := misc/saradc/ak39/ak39-saradc.o

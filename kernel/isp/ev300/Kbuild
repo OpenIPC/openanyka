@@ -1,0 +1,18 @@
+# The ISP: /dev/isp_char, its core and the sensor registry.
+obj-m += ak_isp.o
+ak_isp-objs := $(addprefix isp/ev300/,ak_isp_char.o ak_isp_tuning.o ak39_isp2.o \
+	ak39_isp2_3a.o ispdrv_interface.o ak_sensor_common.o ak_sensor_i2c.o)
+
+ifeq ($(SOC),ak3918ev200)
+# V4L2 capture over videobuf2, with its sensor subdevice
+obj-m += ak_cam_sensor.o
+ak_cam_sensor-objs := isp/ev300/ak-cam-sensor.o
+obj-m += ak_cam.o
+ak_cam-objs := isp/ev300/ak-cam.o
+else
+# soc_camera: the "aksensor" I2C device and the camera host
+obj-m += ak_sensor.o
+ak_sensor-objs := isp/ev300/ak_sensor.o
+obj-m += ak_camera.o
+ak_camera-objs := isp/ev300/ak_camera.o
+endif

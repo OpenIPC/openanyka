@@ -1,0 +1,2 @@
+obj-m += ak_rtc_wdt.o
+ak_rtc_wdt-objs := misc/rtc_wdt/ak39/ak_rtc_wdt.o

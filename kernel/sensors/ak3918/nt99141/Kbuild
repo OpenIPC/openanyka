@@ -1,0 +1,3 @@
+obj-m += sensor_nt99141_$(SOC).o
+sensor_nt99141_$(SOC)-objs := sensors/ak3918/nt99141/camera_nt99141.o
+CFLAGS_camera_nt99141.o := -DCONFIG_LINUX_AKSENSOR=1 -DCONFIG_SENSOR_NT99141=1

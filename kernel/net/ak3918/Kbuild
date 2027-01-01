@@ -1,0 +1,2 @@
+obj-m += ak_ethernet.o
+ak_ethernet-objs := net/ak3918/ak_ethernet.o

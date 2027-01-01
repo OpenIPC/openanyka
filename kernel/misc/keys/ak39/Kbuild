@@ -1,0 +1,2 @@
+obj-m += akgpio_keys.o
+akgpio_keys-objs := misc/keys/ak39/akgpio_keys.o

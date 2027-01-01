@@ -1,0 +1,2 @@
+obj-m += ak_gmac.o
+ak_gmac-objs := net/ev300/ak_gmac.o

@@ -1730,3 +1730,8 @@ MODULE_DESCRIPTION("akpcm soundcard");
 MODULE_LICENSE("GPL");
 MODULE_SUPPORTED_DEVICE("{{ALSA,akpcm soundcard}}");
 
+
+/* for snd-codec-ak39 */
+EXPORT_SYMBOL_GPL(ak_codec_register);
+EXPORT_SYMBOL_GPL(ak_codec_ctl_event);
+EXPORT_SYMBOL_GPL(playback_statu);

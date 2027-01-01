@@ -1,0 +1,2 @@
+obj-m += user_gpio.o
+user_gpio-objs := gpio/ak39/user_gpio.o

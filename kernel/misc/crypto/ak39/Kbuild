@@ -1,0 +1,5 @@
+obj-m += ak-encrypt.o
+ak-encrypt-objs := misc/crypto/ak39/ak-encrypt.o
+
+obj-m += ak-encrypt-bench.o
+ak-encrypt-bench-objs := misc/crypto/ak39/ak-encrypt-bench.o

@@ -1,0 +1,3 @@
+obj-m += sensor_ov7725_$(SOC).o
+sensor_ov7725_$(SOC)-objs := sensors/ak3918/ov7725/camera_ov7725.o
+CFLAGS_camera_ov7725.o := -DCONFIG_LINUX_AKSENSOR=1 -DCONFIG_SENSOR_OV7725=1

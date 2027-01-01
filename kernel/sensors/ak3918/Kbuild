@@ -1,0 +1,4 @@
+ifeq ($(SNS),)
+SNS := ar0130 gc0308 h22 hm1375 nt99141 ov2643 ov2710 ov7725 ov9712
+endif
+include $(patsubst %,$(src)/sensors/ak3918/%/Kbuild,$(SNS))

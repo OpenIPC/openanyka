@@ -1,0 +1,9 @@
+# the sensor framework, then the camera host with its ISP
+obj-m += aksensor.o
+aksensor-objs := isp/ak3918/aksensor.o isp/ak3918/wrap_sensor.o
+
+obj-m += ak_camera.o
+ak_camera-objs := isp/ak3918/ak_camera_isp1.o isp/ak3918/ak39_isp1.o
+# Frame timestamps follow the audio capture clock, as with the driver built in;
+# this makes ak_camera depend on snd-akpcm.
+CFLAGS_ak_camera_isp1.o := -DCONFIG_SND_AK_PCM_MODULE=1

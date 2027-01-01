@@ -1,0 +1,2 @@
+obj-m += ak_motor.o
+ak_motor-objs := misc/motor/ak39/ak_motor.o

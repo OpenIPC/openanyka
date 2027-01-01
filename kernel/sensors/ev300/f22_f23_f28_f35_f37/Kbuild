@@ -1,0 +1,3 @@
+obj-m += sensor_f22_f23_f28_f35_f37_$(SOC).o
+sensor_f22_f23_f28_f35_f37_$(SOC)-objs := sensors/ev300/f22_f23_f28_f35_f37/sensor_f22_f23_f28_f35_f37.o
+CFLAGS_sensor_f22_f23_f28_f35_f37.o := -I$(src)/isp/ev300

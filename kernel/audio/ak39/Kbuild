@@ -1,0 +1,5 @@
+obj-m += snd-akpcm.o
+snd-akpcm-objs := audio/ak39/ak_pcm.o
+
+obj-m += snd-codec-ak39.o
+snd-codec-ak39-objs := audio/ak39/ak39_codec.o

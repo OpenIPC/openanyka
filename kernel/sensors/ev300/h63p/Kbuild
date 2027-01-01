@@ -1,0 +1,3 @@
+obj-m += sensor_h63p_$(SOC).o
+sensor_h63p_$(SOC)-objs := sensors/ev300/h63p/sensor_h63p.o
+CFLAGS_sensor_h63p.o := -I$(src)/isp/ev300
