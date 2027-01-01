@@ -48,8 +48,20 @@ reach its module; give them to `modprobe`.
 
 ## What has run on a camera
 
-**ISP v1 and v2: build tested only.** As built-in drivers this code runs in
-OpenIPC firmware; as modules it has not been loaded on a camera yet.
+**ISP v2**, on an SCS Sentinel SVI0064 (EV330, MIS2006), booted from RAM with
+the ISP drivers of [OpenIPC/linux#932](https://github.com/OpenIPC/linux/pull/932),
+which are not in this tree yet:
+
+- `ak_isp`, `ak_sensor`, `ak_camera` and `sensor_mis2006` captured 30 frames of
+  1080p NV12 with the camera's stock tuning. #932 also needed to accept that
+  file's version label. Exposure and frame rate changes, night mode and long
+  runs were not tried.
+- `ak_ion`, `i2c-ak39`, `i2c-ak39-v2`, `ak_rtc`, `akmci` (an SD card written),
+  `otg-hs` (a USB device enumerated), `user_gpio` and `ak_info_dump` loaded.
+- Not run: audio, video encoder, Ethernet, and unloading.
+
+**Other ISP v1 and v2 chips: build tested only.** As built-in drivers most of
+this code runs in OpenIPC firmware.
 
 **AV130**, on an LSC 3215672.1 with the OpenIPC kernel:
 
