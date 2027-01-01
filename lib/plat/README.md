@@ -1,23 +1,23 @@
 # libplat for the AK3918AV130
 
-Source for the `libplat_*` libraries of Anyka's AK3918AV130 SDK: video input,
-image settings, audio, memory, threads and logging. Programs use the same names
+Source for the `libplat_*` libraries and `libak_nne` of Anyka's AK3918AV130 SDK:
+video input, image settings, audio, neural network, memory, threads and logging. Programs use the same names
 and interfaces as with the originals. They talk to the AV130 modules in
 `kernel/*/av130`, not to the drivers of the other chips.
 
 ```sh
 make SOC=ak3918av130 CROSS_COMPILE=arm-openipc-linux-musleabi-
-make SOC=ak3918av130 CROSS_COMPILE=... VENDOR_LIBS=<sdk>/platform/lib   # all 18
+make SOC=ak3918av130 CROSS_COMPILE=... VENDOR_LIBS=<sdk>/platform/lib   # all 19
 ```
 
 `.so` and `.a` files go to `out/ak3918av130/`.
 
 | Built by default | Needs `VENDOR_LIBS` |
 |---|---|
-| `amp_msg`, `common`, `dbg`, `isp_sdk`, `log`, `mem`, `osal`, `thread`, `timer`, `uuid`, `vi`, `vpss` | `audio_detect`, `audio_effect`, `vqe`, and `ai` and `ao` which call it (Anyka's `libakaudiofilter`); `npu` (`libak_nne`) |
+| `amp_msg`, `common`, `dbg`, `isp_sdk`, `log`, `mem`, `nne` (`libak_nne.so`), `npu`, `osal`, `thread`, `timer`, `uuid`, `vi`, `vpss` | `audio_detect`, `audio_effect`, `vqe`, and `ai` and `ao` which call it: they need Anyka's `libakaudiofilter` |
 
-The closed libraries in the second column are uClibc builds. Linking against
-them succeeds with musl, but the result has not been run.
+`libakaudiofilter` is a uClibc build. Linking against it succeeds with musl,
+but the result has not been run.
 
 ## Use
 

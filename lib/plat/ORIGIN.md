@@ -4,7 +4,8 @@
 ## Code
 
 The `.c` files were reconstructed by studying the machine code of the static
-libraries in Anyka's AnyCloud39AV130 SDK, which come without source. No source
+libraries in Anyka's AnyCloud39AV130 SDK (`libplat_*` and `libak_nne`), which
+come without source. No source
 file of the SDK is in this directory. Comments of the form "SDK ak_ai.o .data"
 mark variables and tables whose initial values were read out of those
 libraries.
