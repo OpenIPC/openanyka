@@ -1,0 +1,79 @@
+# Kernel modules
+
+For Linux 4.4.302, OpenIPC's `anyka-ak3918ev300` tree.
+
+## Build
+
+The kernel has to leave these drivers to the modules:
+
+```sh
+patch -p1 -d <linux> < docs/linux-4.4-openanyka.patch
+tools/disable-builtin.sh <linux>/.config         # not needed for ak3918av130
+make -C <linux> ARCH=arm olddefconfig
+# ak3918av130: set CONFIG_OPENANYKA_MODULES=y
+# build the kernel, then the modules:
+make -C <linux> M=$PWD/kernel SOC=ak3918ev300 ARCH=arm \
+    CROSS_COMPILE=arm-openipc-linux-musleabi- modules
+```
+
+`tools/build-all.sh` builds every chip against a directory of configured
+kernels.
+
+| Option | Effect |
+|---|---|
+| `SNS="<name> ..."` | build these sensor drivers only |
+| `EXTRA="motor leds battery rtc_wdt adkeys crypto"` | ISP v1 and v2: drivers no chip's kernel configuration enables |
+| `FAST=1` | AV130: the fast-boot `ak_isp`; it needs `vfs_sys_unlink`, which only the vendor's kernel exports |
+
+Machine code, L2, clocks, pin control, interrupts, timers, serial ports, SPI and
+SPI flash, the top watchdog and reset stay built into the kernel.
+
+## Load order
+
+The camera host looks for the sensor when it loads, so the sensor drivers must
+be there first. `sensor_sc1135_*` accepts any chip ID: load it last.
+
+- **ISP v2:** `ak_ion`, `i2c-ak39` (EV330, EV331: also `i2c-ak39-v2`),
+  `ak_isp`, sensors, `ak_sensor`, `ak_camera`, `uio_video_codec`. EV200 has
+  `ak_cam_sensor` and `ak_cam` instead of `ak_sensor` and `ak_camera`, and can
+  use `ak_venc` instead of `uio_video_codec`: both drive the same registers.
+- **ISP v1:** `ak_ion`, `i2c-ak39`, `snd-akpcm`, `aksensor`, sensors,
+  `ak_camera`.
+- **AV130:** `ak_i2c`, `ak_rtc`, `ak_ion`, `ak_isp`, the sensor, `ak_venc_adapter`,
+  `ak_venc_bridge`.
+- **Sound, all but AV130:** `snd-akpcm`, then `snd-codec-ak39`.
+
+Module parameters given on the kernel command line to a built-in driver do not
+reach its module; give them to `modprobe`.
+
+## What has run on a camera
+
+**ISP v1 and v2: build tested only.** As built-in drivers this code runs in
+OpenIPC firmware; as modules it has not been loaded on a camera yet.
+
+**AV130**, on an LSC 3215672.1 with the OpenIPC kernel:
+
+- `ak_isp` streamed 1080p H.264 with audio and gave snapshots as the vendor's
+  module does. Changes of light, night mode, mirror, OSD, a second camera input
+  and long runs were not tried.
+- Loaded together, streaming with the vendor's `ak_isp`: `ak_uio`, `ak_rtc`,
+  `ak_pcm`, `ak_ion`, `ak_venc_adapter`, `ak_venc_bridge`, `ak_i2c`, `ak_mci`,
+  `ak_gpio_keys`, `ak_pwm_char`, `ak_tsensor`, `ak_motor`, `ak_hcd`. No SD card,
+  speaker, RTC alarm, button or motor was exercised.
+- The modules above build to the same function code from this tree.
+- The author reports the other reconstructed modules working on a real AV130
+  too; no record of those runs is kept here.
+- Not run: `ak_eth`, and the sensor drivers built from this tree.
+
+The chip does not encode H.265, with these modules or the vendor's.
+
+## Limits on the AV130
+
+- `ak_npu` syncs caches with an ioctl of the vendor's `dma-buf`. OpenIPC's
+  kernel has none, so the module is built only for a kernel with
+  `uapi/linux/dma-buf.h`.
+- `ak_quick_start` uses fast-boot functions of the vendor's kernel and is built
+  only for a kernel that exports them.
+- `ak_efuse` can blow fuses, which cannot be undone, and its burn functions were
+  only partly exercised in an emulator. Do not load it on a camera you want to
+  keep unless you have read the code.
