@@ -1,0 +1,3 @@
+obj-m += ak_saradc.o
+ak_saradc-objs := misc/saradc/av130/ak_saradc.o
+CFLAGS_ak_saradc.o := $(STOCK_CFLAGS)

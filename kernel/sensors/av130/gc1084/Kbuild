@@ -1,0 +1,3 @@
+obj-m += sensor_gc1084_$(SOC).o
+sensor_gc1084_$(SOC)-objs := sensors/av130/gc1084/gc1084.o $(SENSOR_COMMON)
+CFLAGS_gc1084.o := -I$(src)/isp/av130/include/h3d_h3b $(SENSOR_CFLAGS)

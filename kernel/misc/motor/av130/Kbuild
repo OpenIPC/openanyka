@@ -1,0 +1,3 @@
+obj-m += ak_motor.o
+ak_motor-objs := misc/motor/av130/ak_motor.o
+CFLAGS_ak_motor.o := $(STOCK_CFLAGS)

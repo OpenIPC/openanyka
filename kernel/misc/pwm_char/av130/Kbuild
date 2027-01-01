@@ -1,0 +1,3 @@
+obj-m += ak_pwm_char.o
+ak_pwm_char-objs := misc/pwm_char/av130/ak_pwm_char.o
+CFLAGS_ak_pwm_char.o := $(STOCK_CFLAGS)

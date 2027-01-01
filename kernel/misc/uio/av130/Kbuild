@@ -1,0 +1,3 @@
+obj-m += ak_uio.o
+ak_uio-objs := misc/uio/av130/ak_uio.o
+CFLAGS_ak_uio.o := $(STOCK_CFLAGS)

@@ -1,0 +1,3 @@
+obj-m += ak_adc_key.o
+ak_adc_key-objs := misc/adc_key/av130/ak_adc_key.o
+CFLAGS_ak_adc_key.o := $(STOCK_CFLAGS)

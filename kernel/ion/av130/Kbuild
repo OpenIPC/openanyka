@@ -1,0 +1,3 @@
+obj-m += ak_ion.o
+ak_ion-objs := ion/av130/ak_ion.o
+CFLAGS_ak_ion.o := $(STOCK_CFLAGS)

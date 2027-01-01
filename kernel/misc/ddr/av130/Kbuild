@@ -1,0 +1,3 @@
+obj-m += ak_ddr.o
+ak_ddr-objs := misc/ddr/av130/ak_ddr.o
+CFLAGS_ak_ddr.o := $(STOCK_CFLAGS)

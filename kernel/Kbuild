@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0
+#
+# make -C <linux> M=$PWD SOC=<chip> ARCH=arm \
+#     CROSS_COMPILE=arm-openipc-linux-musleabi- modules
+
+ifeq ($(SOC),ak3918av130)
+include $(src)/av130.Kbuild
+else
+$(error SOC=$(SOC) is not one of: ak3918av130)
+endif
