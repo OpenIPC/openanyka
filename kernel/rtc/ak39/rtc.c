@@ -28,6 +28,7 @@
 #include <linux/platform_device.h>
 #include <linux/rtc.h>
 #include <linux/seq_file.h>
+#include <linux/workqueue.h>
 
 #include <mach/ak_rtc_regs.h>
 #include <mach/irqs.h>
@@ -47,6 +48,56 @@ static int ak_rtc_wakeup_enable(int en)
 	return 0;
 }
 
+/*
+ * A board without a 32.768 kHz crystal runs the RTC from the chip's RC
+ * oscillator, which is far off until the hardware is told to adjust it. Bits
+ * 13 and 10 of the setting register choose what register 6 holds: first the
+ * oscillator's source, then the adjustment. Both are enabled by bit 13 there.
+ * The sequence and the two minute period are those of Anyka's Linux 3.4 driver.
+ */
+#define RTC_SETTING_BANK_SOURCE		(1 << 13)
+#define RTC_SETTING_BANK_ADJUST		((1 << 13) | (1 << 10))
+#define RTC_BANKED_ENABLE		(1 << 13)
+#define RC_ADJUST_PERIOD		(120 * HZ)
+
+static bool rc_adjust;
+module_param(rc_adjust, bool, 0444);
+MODULE_PARM_DESC(rc_adjust, "Run the RTC from the internal RC oscillator and keep it adjusted, for boards without a 32 kHz crystal");
+
+static struct rtc_device *rc_adjust_rtc;
+static struct delayed_work rc_adjust_work;
+
+static void ak_rtc_rc_bank(unsigned int bank)
+{
+	unsigned int setting, value;
+
+	setting = ak_rtc_read(AK_RTC_SETTING) &
+		  ~(RTC_SETTING_REAL_TIME_RE | RTC_SETTING_REAL_TIME_WR |
+		    RTC_SETTING_BANK_ADJUST);
+	ak_rtc_write(AK_RTC_SETTING, setting | bank);
+	value = ak_rtc_read(AK_WDT_RTC_TIMER_CONF);
+	ak_rtc_write(AK_WDT_RTC_TIMER_CONF, value | RTC_BANKED_ENABLE);
+	pr_debug("ak-rtc: setting %#x, register 6 was %#x, is %#x\n",
+		ak_rtc_read(AK_RTC_SETTING), value,
+		ak_rtc_read(AK_WDT_RTC_TIMER_CONF));
+}
+
+static void ak_rtc_rc_adjust(struct work_struct *work)
+{
+	static bool source_selected;
+
+	/* the time is read and set through the same setting register */
+	mutex_lock(&rc_adjust_rtc->ops_lock);
+	if (!source_selected) {
+		ak_rtc_rc_bank(RTC_SETTING_BANK_SOURCE);
+		source_selected = true;
+	}
+	ak_rtc_rc_bank(RTC_SETTING_BANK_ADJUST);
+	mutex_unlock(&rc_adjust_rtc->ops_lock);
+
+	schedule_delayed_work(&rc_adjust_work, RC_ADJUST_PERIOD);
+}
+
 static int ak_rtc_gettime(struct device *dev, struct rtc_time *tm)
 {
 	unsigned long rtcset, rtc_time1, rtc_time2, rtc_time3;
@@ -63,8 +114,11 @@ static int ak_rtc_gettime(struct device *dev, struct rtc_time *tm)
 	for (polls = 0; polls < 100; polls++)
 		if (!(ak_rtc_read(AK_RTC_SETTING) & RTC_SETTING_REAL_TIME_RE))
 			break;
-	if (polls == 100)
+	if (polls == 100) {
+		/* the registers still hold an older time, as while adjusting */
 		dev_warn_ratelimited(dev, "no new time snapshot\n");
+		return -EBUSY;
+	}
 
 	rtc_time1 = ak_rtc_read(AK_RTC_REAL_TIME1);
 	rtc_time2 = ak_rtc_read(AK_RTC_REAL_TIME2);
@@ -270,6 +324,8 @@ static int ak_rtc_remove(struct platform_device *pdev)
 	struct rtc_device *rtc = platform_get_drvdata(pdev);
 	int irq = platform_get_irq(pdev, 0);
 
+	if (rc_adjust_rtc)
+		cancel_delayed_work_sync(&rc_adjust_work);
 	free_irq(irq >= 0 ? irq : IRQ_RTC_ALARM, rtc);
 	rtc_device_unregister(rtc);
 	ak_rtc_power(RTC_OFF);
@@ -314,6 +370,15 @@ static int ak_rtc_probe(struct platform_device *pdev)
 		rtc_device_unregister(rtc);
 		ak_rtc_power(RTC_OFF);
 		return ret;
+	}
+
+	if (rc_adjust) {
+		dev_info(&pdev->dev,
+			 "adjusting the internal RC oscillator (setting %#x before)\n",
+			 ak_rtc_read(AK_RTC_SETTING));
+		rc_adjust_rtc = rtc;
+		INIT_DELAYED_WORK(&rc_adjust_work, ak_rtc_rc_adjust);
+		schedule_delayed_work(&rc_adjust_work, 0);
 	}
 
 	return 0;

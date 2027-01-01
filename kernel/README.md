@@ -43,6 +43,11 @@ be there first. `sensor_sc1135_*` accepts any chip ID: load it last.
   `ak_venc_bridge`.
 - **Sound, all but AV130:** `snd-akpcm`, then `snd-codec-ak39`.
 
+`ak_rtc rc_adjust=1` (ISP v1 and v2) runs the clock from the internal RC
+oscillator and has the chip adjust it every two minutes. Leave it off on a board
+with a 32.768 kHz crystal. A read while the chip is busy adjusting fails with
+`EBUSY`.
+
 Module parameters given on the kernel command line to a built-in driver do not
 reach its module; give them to `modprobe`.
 
@@ -58,8 +63,10 @@ which are not in this tree yet:
   runs were not tried.
 - `ak_ion`, `i2c-ak39`, `i2c-ak39-v2`, `ak_rtc`, `akmci` (an SD card written),
   `otg-hs` (a USB device enumerated), `user_gpio` and `ak_info_dump` loaded.
-- `ak_rtc` reads the time correctly, but the clock ran about 25% fast: nothing
-  calibrates the RC oscillator it runs from.
+- `ak_rtc` needs `rc_adjust=1` on that board, which has no 32.768 kHz crystal:
+  without it the clock ran about 25% fast, with it within about 1% over five
+  minutes. The first adjustment takes a few minutes, so set the clock after
+  that.
 - Not run: audio, video encoder, Ethernet, and unloading.
 
 **Other ISP v1 and v2 chips: build tested only.** As built-in drivers most of
