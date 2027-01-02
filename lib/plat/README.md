@@ -40,8 +40,11 @@ noise reduction that it should not be assumed correct.
 On an LSC 3215672.1 (AV130), `ak_ao_sample` played a sweep and `ak_ai_sample`
 recorded it: `ai`, `ao`, `vqe`, `libakaudiofilter` and what they call. The first
 try crashed in `libakaudiofilter` on a fault the emulator scenarios had missed,
-since fixed. Echo cancellation, video input, image settings and `libak_nne` have
-not run on a camera.
+since fixed.
+
+Echo cancellation, playing and recording in one program, ran without a crash and
+left 14 dB less of the played signal in the recording than the same run without
+it. Video input, image settings and `libak_nne` have not run on a camera.
 
 Where they behave differently
 from the originals is in [DIFFERENCES.md](DIFFERENCES.md), where the code comes
