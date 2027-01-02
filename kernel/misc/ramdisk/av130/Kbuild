@@ -1,0 +1,2 @@
+obj-m += ak_ramdisk.o
+ak_ramdisk-objs := misc/ramdisk/av130/ak_ramdisk.o

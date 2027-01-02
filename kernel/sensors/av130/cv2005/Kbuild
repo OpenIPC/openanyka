@@ -1,0 +1,3 @@
+obj-m += sensor_cv2005_$(SOC).o
+sensor_cv2005_$(SOC)-objs := sensors/av130/cv2005/cv2005.o $(SENSOR_COMMON)
+CFLAGS_cv2005.o := $(SENSOR_CFLAGS)

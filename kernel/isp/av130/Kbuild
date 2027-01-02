@@ -1,0 +1,15 @@
+# ak_isp is built as the vendor's driver_normal module; FAST=1 builds the
+# fast-boot one, with the fast auto-exposure path.
+obj-m += ak_isp.o
+ak_isp-objs := isp/av130/ak_isp.o
+CFLAGS_ak_isp.o := $(STOCK_CFLAGS)
+ifneq ($(FAST),1)
+CFLAGS_ak_isp.o += -DAK_ISP_NORMAL
+endif
+
+# ak_quick_start needs the vendor kernel's fast-boot interfaces.
+ifneq ($(shell grep -w get_partition_data $(objtree)/Module.symvers 2>/dev/null),)
+obj-m += ak_quick_start.o
+ak_quick_start-objs := isp/av130/ak_quick_start.o
+CFLAGS_ak_quick_start.o := $(STOCK_CFLAGS)
+endif

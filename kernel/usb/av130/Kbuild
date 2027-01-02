@@ -1,0 +1,7 @@
+obj-m += ak_hcd.o
+ak_hcd-objs := usb/av130/ak_hcd.o
+CFLAGS_ak_hcd.o := $(STOCK_CFLAGS)
+
+obj-m += ak_udc.o
+ak_udc-objs := usb/av130/ak_udc.o
+CFLAGS_ak_udc.o := $(STOCK_CFLAGS)

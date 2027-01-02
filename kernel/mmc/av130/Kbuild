@@ -1,0 +1,3 @@
+obj-m += ak_mci.o
+ak_mci-objs := mmc/av130/ak_mci.o
+CFLAGS_ak_mci.o := $(STOCK_CFLAGS)

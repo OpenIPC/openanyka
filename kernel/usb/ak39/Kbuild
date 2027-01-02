@@ -1,0 +1,2 @@
+obj-m += otg-hs.o
+otg-hs-objs := usb/ak39/otg-hshcd.o usb/ak39/usb-hc.o

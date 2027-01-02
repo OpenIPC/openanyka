@@ -1,0 +1,7 @@
+obj-m += ak_venc_adapter.o
+ak_venc_adapter-objs := venc/av130/ak_venc_adapter.o
+CFLAGS_ak_venc_adapter.o := $(STOCK_CFLAGS)
+
+obj-m += ak_venc_bridge.o
+ak_venc_bridge-objs := venc/av130/ak_venc_bridge.o
+CFLAGS_ak_venc_bridge.o := $(STOCK_CFLAGS)

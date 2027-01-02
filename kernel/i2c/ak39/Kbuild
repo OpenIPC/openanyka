@@ -1,0 +1,10 @@
+obj-m += i2c-ak39.o
+i2c-ak39-objs := i2c/ak39/i2c-ak39.o
+
+# EV330 and EV331 have a third controller with registers of its own.
+ifneq ($(filter $(SOC),ak3918ev330 ak3918ev331),)
+# i2c-ak39 leaves that controller alone when it knows of the other driver.
+CFLAGS_i2c-ak39.o := -DCONFIG_I2C_AK39_V2_MODULE=1
+obj-m += i2c-ak39-v2.o
+i2c-ak39-v2-objs := i2c/ak39/i2c-ak39-v2.o
+endif

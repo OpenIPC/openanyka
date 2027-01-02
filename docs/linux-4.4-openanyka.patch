@@ -1,0 +1,41 @@
+diff --git a/drivers/misc/Kconfig b/drivers/misc/Kconfig
+index c4359a3f..17aa5914 100644
+--- a/drivers/misc/Kconfig
++++ b/drivers/misc/Kconfig
+@@ -581,4 +581,16 @@ config AK_INFO_DUMP
+ 	  size through /sys/ak_info_dump. Camera userspace uses these values to
+ 	  select a sensor tuning blob and size its reserved-memory allocator.
+ 
++config OPENANYKA_MODULES
++	tristate "Kernel support for the out-of-tree openanyka drivers"
++	depends on ARCH_AK
++	select SND_PCM if SND
++	select VIDEOBUF_DMA_CONTIG if VIDEO_DEV
++	select VIDEOBUF2_DMA_CONTIG if VIDEO_DEV
++	select V4L2_MEM2MEM_DEV if VIDEO_DEV
++	help
++	  Builds in the subsystem helpers that the Anyka drivers would select
++	  if they were built from this tree. Say Y when the drivers come from
++	  https://github.com/OpenIPC/openanyka.
++
+ endmenu
+diff --git a/drivers/staging/android/ion/ion_carveout_heap.c b/drivers/staging/android/ion/ion_carveout_heap.c
+index da572cd1..82f3758c 100644
+--- a/drivers/staging/android/ion/ion_carveout_heap.c
++++ b/drivers/staging/android/ion/ion_carveout_heap.c
+@@ -16,6 +16,7 @@
+ #include <linux/spinlock.h>
+ #include <linux/dma-mapping.h>
+ #include <linux/err.h>
++#include <linux/export.h>
+ #include <linux/genalloc.h>
+ #include <linux/io.h>
+ #include <linux/mm.h>
+@@ -100,6 +101,7 @@ int ion_carveout_heap_stats(struct ion_heap *heap, size_t *size, size_t *free,
+ 	*largest = scan.largest << carveout_heap->pool->min_alloc_order;
+ 	return 0;
+ }
++EXPORT_SYMBOL_GPL(ion_carveout_heap_stats);
+ 
+ static int ion_carveout_heap_phys(struct ion_heap *heap,
+ 				  struct ion_buffer *buffer,

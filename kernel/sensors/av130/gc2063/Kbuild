@@ -1,0 +1,3 @@
+obj-m += sensor_gc2063_$(SOC).o
+sensor_gc2063_$(SOC)-objs := sensors/av130/gc2063/gc2063.o $(SENSOR_COMMON)
+CFLAGS_gc2063.o := -I$(src)/isp/av130/include/h3d_h3b $(SENSOR_CFLAGS)

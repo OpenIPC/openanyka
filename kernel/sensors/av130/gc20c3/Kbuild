@@ -1,0 +1,3 @@
+obj-m += sensor_gc20c3_$(SOC).o
+sensor_gc20c3_$(SOC)-objs := sensors/av130/gc20c3/gc20c3.o $(SENSOR_COMMON)
+CFLAGS_gc20c3.o := $(SENSOR_CFLAGS)

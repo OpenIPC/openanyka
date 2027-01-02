@@ -1,0 +1,4 @@
+obj-m += ak_ion.o
+ak_ion-objs := ion/ak39/ak_ion.o
+# the ION core's own headers, reached as "../ion.h"
+CFLAGS_ak_ion.o := -I$(srctree)/drivers/staging/android/ion/anyka

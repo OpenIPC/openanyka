@@ -1,0 +1,3 @@
+obj-m += sensor_sc1346_$(SOC).o
+sensor_sc1346_$(SOC)-objs := sensors/av130/sc1346/sc1346.o $(SENSOR_COMMON)
+CFLAGS_sc1346.o := -I$(src)/isp/av130/include/h3d_h3b $(SENSOR_CFLAGS)

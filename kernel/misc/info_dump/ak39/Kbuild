@@ -1,0 +1,2 @@
+obj-m += ak_info_dump.o
+ak_info_dump-objs := misc/info_dump/ak39/ak_info_dump.o

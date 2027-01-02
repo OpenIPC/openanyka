@@ -1,0 +1,3 @@
+obj-m += sensor_gc0308_$(SOC).o
+sensor_gc0308_$(SOC)-objs := sensors/ak3918/gc0308/camera_gc0308.o
+CFLAGS_camera_gc0308.o := -DCONFIG_LINUX_AKSENSOR=1 -DCONFIG_SENSOR_GC0308=1

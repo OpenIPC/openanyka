@@ -1,0 +1,16 @@
+SENSOR_CFLAGS := -I$(src)/isp/av130/include -O1 -fno-common -DCONFIG_LITTLE_ENDIAN -Wno-date-time
+SENSOR_COMMON := sensors/av130/common/sensor_sys.o sensors/av130/common/sensor_i2c.o
+CFLAGS_sensor_sys.o := $(SENSOR_CFLAGS)
+CFLAGS_sensor_i2c.o := $(SENSOR_CFLAGS)
+
+AV130_SENSORS := cv2005 gc1084 gc2063 gc20c3 gc3003 sc030iot sc1346 sc2331x sc2337p sc3332
+ifeq ($(SNS),)
+SNS := $(AV130_SENSORS)
+endif
+# The common files are linked into every sensor module, so kbuild gives them no
+# module name of their own when more than one sensor is built.
+ifneq ($(words $(SNS)),1)
+CFLAGS_sensor_sys.o += -DKBUILD_MODNAME='"sensor"'
+CFLAGS_sensor_i2c.o += -DKBUILD_MODNAME='"sensor"'
+endif
+include $(patsubst %,$(src)/sensors/av130/%/Kbuild,$(SNS))

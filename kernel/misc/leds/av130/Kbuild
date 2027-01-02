@@ -1,0 +1,2 @@
+obj-m += ak_leds.o
+ak_leds-objs := misc/leds/av130/ak_leds.o

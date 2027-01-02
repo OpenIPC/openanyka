@@ -1,0 +1,28 @@
+# ak_npu syncs caches with the vendor's DMA_BUF_IOCTL_SYNC. A kernel without it
+# has no ioctl on a dma-buf at all, and the module would call a null pointer, so
+# it is built only for a kernel that carries the interface.
+ifneq ($(wildcard $(srctree)/include/uapi/linux/dma-buf.h),)
+obj-m += ak_npu.o
+ak_npu-objs := npu/av130/ak_npu_main.o npu/av130/libgcc.o
+CFLAGS_ak_npu_main.o := $(STOCK_CFLAGS)
+
+# The vendor module carries these libgcc routines; take the compiler's.
+LIBGCC_SYMBOLS := __aeabi_uidiv __udivsi3 __aeabi_uidivmod __aeabi_idiv __divsi3 \
+	__aeabi_idivmod __aeabi_idiv0 __aeabi_ldiv0 __aeabi_drsub __aeabi_dsub __subdf3 \
+	__adddf3 __aeabi_dadd __aeabi_ui2d __floatunsidf __aeabi_i2d __floatsidf \
+	__aeabi_f2d __extendsfdf2 __aeabi_ul2d __floatundidf __aeabi_l2d __floatdidf \
+	__aeabi_dmul __muldf3 __aeabi_ddiv __divdf3 __aeabi_dcmpeq __aeabi_dcmplt \
+	__aeabi_dcmple __aeabi_dcmpge __aeabi_dcmpgt __aeabi_d2iz __fixdfsi \
+	__aeabi_d2uiz __fixunsdfsi __aeabi_frsub __aeabi_fsub __subsf3 __addsf3 \
+	__aeabi_fadd __aeabi_ui2f __floatunsisf __aeabi_i2f __floatsisf __aeabi_ul2f \
+	__floatundisf __aeabi_l2f __floatdisf __aeabi_fmul __mulsf3 __aeabi_fdiv \
+	__divsf3 __gesf2 __gtsf2 __lesf2 __ltsf2 __cmpsf2 __eqsf2 __nesf2 __aeabi_cfrcmple \
+	__aeabi_cfcmple __aeabi_cfcmpeq __aeabi_fcmpeq __aeabi_fcmplt __aeabi_fcmple \
+	__aeabi_fcmpge __aeabi_fcmpgt
+quiet_cmd_libgcc = LD [M]  $@
+      cmd_libgcc = $(LD) -r -o $@ $(addprefix -u ,$(LIBGCC_SYMBOLS)) \
+	$(shell $(CC) -marm -march=armv5te -msoft-float -print-libgcc-file-name)
+targets += npu/av130/libgcc.o
+$(obj)/npu/av130/libgcc.o: FORCE
+	$(call if_changed,libgcc)
+endif

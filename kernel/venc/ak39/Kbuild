@@ -1,0 +1,2 @@
+obj-m += uio_video_codec.o
+uio_video_codec-objs := venc/ak39/uio_video_codec.o

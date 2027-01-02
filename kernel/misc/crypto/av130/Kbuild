@@ -1,0 +1,3 @@
+obj-m += ak_crypto.o
+ak_crypto-objs := misc/crypto/av130/ak_crypto.o
+CFLAGS_ak_crypto.o := $(STOCK_CFLAGS)

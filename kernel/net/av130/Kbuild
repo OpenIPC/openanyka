@@ -1,0 +1,7 @@
+# ak_ethernet.c is the SDK's source, ak_gmac.c the MAC layer reconstructed from
+# the ak_gmac.a the SDK ships in its place.
+obj-m += ak_eth.o
+ak_eth-objs := net/av130/ak_ethernet.o net/av130/ak_gmac.o
+ETH_CFLAGS := -I$(src)/net/av130/ak_gmac_if -O1 -DCONFIG_LITTLE_ENDIAN
+CFLAGS_ak_ethernet.o := $(ETH_CFLAGS)
+CFLAGS_ak_gmac.o := $(ETH_CFLAGS)

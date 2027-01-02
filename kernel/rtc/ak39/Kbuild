@@ -1,0 +1,2 @@
+obj-m += ak_rtc.o
+ak_rtc-objs := rtc/ak39/rtc.o

@@ -1,0 +1,2 @@
+obj-m += akad-keys.o
+akad-keys-objs := misc/adkeys/ak39/akad-keys.o
