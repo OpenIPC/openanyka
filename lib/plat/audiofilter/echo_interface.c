@@ -270,9 +270,9 @@ static void dump_synced_pair(void *echo, const int16_t *near, const int16_t *far
 		} else {
 			for (i = 0; i < 64; i++)
 				pair[i * 2] = far[i];
+			/* only a present channel advances: NULL stays NULL */
+			far += 64;
 		}
-		/* stock advances far by 64 samples even after a NULL memset */
-		far += 64;
 		for (i = 0; i < 64; i++)
 			pair[i * 2 + 1] = near[i];
 		*(uint32_t *)&meta = 0;

@@ -52,7 +52,8 @@ These behave as in the originals. Among them:
 - `ai`: a `dev_d_gain` outside 0 to 4 in the configuration is not rejected. The
   two `ak_ai_set_vad_*` functions keep the lock after an error.
 - `libakaudiofilter`: `_SD_Echo_FillDacLoopback` fills a negative length, and
-  faults, when timestamps step backwards. Some log calls omit arguments that
+  faults, when timestamps step backwards. Changing the level limiter's settings
+  can make it write through a null pointer. Some log calls omit arguments that
   their format names.
 - `ao`: channel numbers 2 to 6 pass the checks of several functions, which then
   use memory behind the device record.

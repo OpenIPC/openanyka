@@ -37,6 +37,12 @@ audio through its interface in the emulator and produced identical output in
 untested, and the comparison found enough errors in the echo canceller and the
 noise reduction that it should not be assumed correct.
 
-No camera run of these libraries is recorded yet. Where they behave differently
+On an LSC 3215672.1 (AV130), `ak_ao_sample` played a sweep and `ak_ai_sample`
+recorded it: `ai`, `ao`, `vqe`, `libakaudiofilter` and what they call. The first
+try crashed in `libakaudiofilter` on a fault the emulator scenarios had missed,
+since fixed. Echo cancellation, video input, image settings and `libak_nne` have
+not run on a camera.
+
+Where they behave differently
 from the originals is in [DIFFERENCES.md](DIFFERENCES.md), where the code comes
 from in [ORIGIN.md](ORIGIN.md).

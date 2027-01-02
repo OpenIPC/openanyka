@@ -85,7 +85,12 @@ this code runs in OpenIPC firmware.
   function code as the modules that ran.
 - The author reports the other reconstructed modules working on a real AV130
   too; no record of those runs is kept here.
-- Not run: `ak_eth`, and the sensor drivers built from this tree.
+- From this tree: built by OpenIPC's Buildroot and booted from RAM, `load_anyka`
+  loaded the modules, `sensor_gc20c3_ak3918av130` among them. `divinus` streamed
+  1080p H.264 at 15 fps with sound, Wi-Fi on `ak_hcd` connected, and the audio
+  samples of `lib/plat` played and recorded through `ak_pcm`. One short run.
+- Not run: the other sensor drivers built from this tree. `ak_eth` loaded, but
+  this camera has no Ethernet.
 
 The chip does not encode H.265, with these modules or the vendor's.
 
